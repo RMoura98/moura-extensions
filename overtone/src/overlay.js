@@ -9,6 +9,7 @@
     close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
     history: 'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z',
     search: 'M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z',
+    settings: 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
     again: 'M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z',
     // Brand marks from Simple Icons (simpleicons.org), unmodified
     spotify: 'M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z',
@@ -124,6 +125,9 @@
     @media (max-width: 479px) {
       .apps button { flex: 1 1 0; flex-direction: column; gap: 4px; min-height: 60px; padding: 8px 4px; font-size: 13px; line-height: 18px; }
     }
+    .foot { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin: 8px -4px -8px 8px; color: var(--muted); }
+    .foot .icon { width: 40px; height: 40px; }
+    .foot svg { width: 20px; height: 20px; }
     [hidden] { display: none !important; }
 
     .root.live .scrim, .root.live .corner, .root.live .bars, .root.live .label, .root.live .left { opacity: 1; }
@@ -237,16 +241,18 @@
       this.target = COLOURS;
       this.label.textContent = 'Listening…';
       this.left.textContent = '';
+      this.quota = null;
       this.root.style.removeProperty('--seed');
       this.root.className = 'root live';
       this.stillUntil = Infinity;
       this.animate();
     }
 
-    connect(sid, { buttons, left }) {
+    connect(sid, { buttons, left, used }) {
       if (this.state !== 'live') return false;
       this.buttons = Object.keys(SERVICES).filter((name) => buttons.includes(name));
-      if (left !== null) this.left.textContent = left === 1 ? '1 lookup left today' : `${left} lookups left today`;
+      this.quota = { left, used };
+      if (left != null) this.left.textContent = this.balance();
       const port = chrome.runtime.connect({ name: sid });
       this.port = port;
       port.onMessage.addListener((msg) => { if (this.port === port) this.receive(msg); });
@@ -258,7 +264,17 @@
       return true;
     }
 
+    // "9 lookups left today" on the test token, "3 lookups used today" with your own.
+    balance(spent = 0) {
+      if (!this.quota) return '';
+      const { left, used } = this.quota;
+      const n = left == null ? used + spent : Math.max(0, left - spent);
+      return `${n} ${n === 1 ? 'lookup' : 'lookups'} ${left == null ? 'used' : 'left'} today`;
+    }
+
     receive(msg) {
+      this.spent = msg.lookups || 0;
+      if (msg.t === 'error' && msg.code === 'quota' && this.quota?.left != null) this.quota.left = 0;
       if (msg.t === 'levels') this.levels = msg.bands;
       if (msg.t === 'state') {
         this.mode = msg.state;
@@ -310,7 +326,9 @@
 
     show(...content) {
       this.state = 'done';
-      this.card.replaceChildren(...content);
+      const settings = iconButton('settings', 'Settings', () => tell({ type: 'app', hash: '#settings' }));
+      this.card.replaceChildren(...content,
+        el('div', { className: 'foot' }, el('span', { textContent: this.balance(this.spent) }), settings));
       this.root.className = 'root done';
       this.stillUntil = performance.now() + 6000; // then the halo rests
     }

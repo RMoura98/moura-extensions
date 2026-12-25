@@ -156,7 +156,7 @@ class Session {
 
   finish(msg) {
     if (this.done) return;
-    this.send(msg);
+    this.send({ ...msg, lookups: this.attempt });
     this.stop();
   }
 

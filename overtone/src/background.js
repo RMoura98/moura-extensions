@@ -50,7 +50,9 @@ async function listen(tab) {
       }
     });
     const connected = await inPage(tab.id, (id, options) => globalThis.__overtone.connect(id, options), sid, {
-      buttons, left: token ? null : testLeft(usage)
+      buttons,
+      left: token ? null : testLeft(usage),
+      used: usage.own?.day === today() ? usage.own.used : 0
     });
     if (!connected) await chrome.runtime.sendMessage({ target: 'offscreen', type: 'reset' }); // closed meanwhile
   } catch (error) {

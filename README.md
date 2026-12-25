@@ -13,7 +13,7 @@ Identifies the music playing in the current tab, right on the page, then finds i
 - The bars and glow follow the tab's real audio
 - One click to Google, Spotify, YouTube Music or Apple Music
 - Choose which buttons to show, and whether one opens automatically
-- Shows how many free lookups you have left today
+- Shows how many lookups you have left today, or how many you've used with your own token
 - History with a link back to the page, and to the exact moment on YouTube, Twitch and Vimeo
 - No analytics, and it only runs on a tab when you start it there
 
