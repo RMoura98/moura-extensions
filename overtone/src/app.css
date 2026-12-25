@@ -63,3 +63,21 @@ label.row { cursor: pointer; }
 [role=switch]:checked::before { left: 22px; top: 2px; width: 24px; height: 24px; background: var(--on-primary); }
 @media (max-width: 620px) { time, li .google { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.usage { border-top: 1px solid color-mix(in srgb, var(--line) 35%, transparent); margin-top: 20px; padding-top: 16px; }
+fieldset { border: 0; padding: 12px 0; min-width: 0; }
+legend { padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chips label {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--line); font-weight: 500; transition: border-radius .2s, background .2s;
+}
+.chips label:has(:checked) { background: var(--tonal); border-color: transparent; border-radius: 20px; }
+.chips label:has(:checked)::before { content: "✓"; margin-right: 8px; }
+.chips label:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+.chips input { position: absolute; opacity: 0; pointer-events: none; }
+select {
+  font: inherit; font-weight: 500; color: inherit; background: var(--tonal); border: 0; border-radius: 20px;
+  min-height: 40px; padding: 0 4px 0 16px; border-right: 12px solid var(--tonal); cursor: pointer;
+}
+option { background: var(--surface); }

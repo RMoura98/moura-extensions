@@ -119,6 +119,8 @@ class Session {
     form.append('return', 'apple_music,spotify');
     form.append('file', new File([wav(this.blocks, this.samples, this.context.sampleRate)], 'clip.wav', { type: 'audio/wav' }));
 
+    const test = this.token === 'test';
+    chrome.runtime.sendMessage({ type: 'lookup', test });
     let data;
     try {
       const signal = AbortSignal.any([this.abort.signal, AbortSignal.timeout(15000)]);
@@ -132,7 +134,10 @@ class Session {
     if (data.status === 'error') {
       const code = Number(data.error?.error_code);
       if (code === 900) return this.finish({ t: 'error', code: 'token' });
-      if (code === 901) return this.finish({ t: 'error', code: 'quota' });
+      if (code === 901) {
+        chrome.runtime.sendMessage({ type: 'lookup', test, exhausted: true });
+        return this.finish({ t: 'error', code: 'quota' });
+      }
       if (code !== 300) return this.finish({ t: 'error', code: 'service', detail: String(data.error?.error_message || '').slice(0, 160) });
     }
     if (data.result?.title) return this.match(data.result);

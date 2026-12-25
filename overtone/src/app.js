@@ -1,6 +1,9 @@
-const DEFAULTS = { token: '', autoOpen: false, saveHistory: true };
+const NAMES = { google: 'Google', spotify: 'Spotify', youtube: 'YouTube Music', apple: 'Apple Music' };
+const DEFAULTS = { token: '', buttons: Object.keys(NAMES), openIn: '', saveHistory: true };
+const TEST_LIMIT = 10;
 const $ = (id) => document.getElementById(id);
 let songs = [];
+let main = 'google';
 
 $('notice').hidden = new URLSearchParams(location.search).get('notice') !== 'blocked';
 
@@ -16,7 +19,9 @@ route();
 
 // History
 async function load() {
-  ({ history: songs = [] } = await chrome.storage.local.get('history'));
+  const { history, buttons } = await chrome.storage.local.get({ history: [], buttons: DEFAULTS.buttons });
+  songs = history;
+  main = buttons[0] || 'google';
   render();
 }
 
@@ -41,7 +46,8 @@ function row({ id, at, track, page }) {
   find('.artist').textContent = track.artist;
   find('time').textContent = new Date(at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   find('time').dateTime = new Date(at).toISOString();
-  find('.google').href = track.links.google;
+  find('.google').href = track.links[main];
+  find('.google').textContent = main === 'google' ? 'Search Google' : `Open in ${NAMES[main]}`;
   const heard = find('.heard');
   if (/^https?:/.test(page.url)) {
     heard.href = moment(page.url, page.position);
@@ -79,13 +85,19 @@ $('clear').addEventListener('click', (event) => {
   button.textContent = 'Clear all songs?';
   setTimeout(() => { delete button.dataset.sure; button.textContent = 'Clear history'; }, 4000);
 });
-chrome.storage.onChanged.addListener((changes) => { if (changes.history) load(); });
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.history || changes.buttons) load();
+  if (changes.usage || changes.token) showUsage();
+});
 load();
 
 // Settings
+const boxes = [...document.querySelectorAll('#buttons input')];
 chrome.storage.local.get(DEFAULTS).then((settings) => {
   $('token').value = settings.token;
-  for (const id of ['autoOpen', 'saveHistory']) $(id).checked = settings[id];
+  $('saveHistory').checked = settings.saveHistory;
+  $('openIn').value = settings.openIn;
+  for (const box of boxes) box.checked = settings.buttons.includes(box.value);
 });
 async function set(values) {
   await chrome.storage.local.set(values);
@@ -93,7 +105,26 @@ async function set(values) {
   setTimeout(() => { $('saved').textContent = ''; }, 1500);
 }
 $('token').addEventListener('change', (event) => set({ token: event.target.value.trim() }));
-for (const id of ['autoOpen', 'saveHistory']) $(id).addEventListener('change', (event) => set({ [id]: event.target.checked }));
+$('saveHistory').addEventListener('change', (event) => set({ saveHistory: event.target.checked }));
+$('openIn').addEventListener('change', (event) => set({ openIn: event.target.value }));
+$('buttons').addEventListener('change', () => set({ buttons: boxes.filter((box) => box.checked).map((box) => box.value) }));
+
+async function showUsage() {
+  const { token, usage } = await chrome.storage.local.get({ token: '', usage: {} });
+  const now = new Date().toLocaleDateString('sv');
+  const { day = '', used = 0, month = 0, exhausted } = usage[token ? 'own' : 'test'] || {};
+  const usedToday = day === now ? used : 0;
+  if (token) {
+    const usedMonth = day.slice(0, 7) === now.slice(0, 7) ? month : 0;
+    $('usage').textContent = `${usedToday} used today, ${usedMonth} this month`;
+    $('usageHint').textContent = 'Counted by Overtone on this device. The AudD dashboard shows what’s left on your plan.';
+  } else {
+    const left = day === now && exhausted ? 0 : Math.max(0, TEST_LIMIT - usedToday);
+    $('usage').textContent = `${left} of ${TEST_LIMIT} lookups left today`;
+    $('usageHint').textContent = 'Counted by Overtone on this device, so AudD may cut you off sooner.';
+  }
+}
+showUsage();
 $('shortcuts').addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
 chrome.commands.getAll().then(([command]) => {
   $('shortcut').textContent = command?.shortcut ? `Press ${command.shortcut} to start listening.` : 'Not set.';

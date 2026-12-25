@@ -15,6 +15,7 @@
     youtube: 'M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z',
     apple: 'M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z'
   };
+  const SERVICES = { google: 'Search Google', spotify: 'Spotify', youtube: 'YouTube Music', apple: 'Apple Music' };
   const ERRORS = {
     silent: ['No sound from this tab', 'Press play, then try again.'],
     none: ['No match', 'Try again during a clearer part of the song.'],
@@ -62,6 +63,10 @@
       position: absolute; left: 24px; right: 24px; top: calc(50% + 40px); text-align: center;
       color: #fff; font-size: 18px; line-height: 26px; font-weight: 500; opacity: 0; transition: opacity .25s;
       text-shadow: 0 1px 12px rgb(0 0 0 / .45);
+    }
+    .left {
+      position: absolute; left: 24px; right: 24px; top: calc(50% + 70px); text-align: center;
+      color: rgb(255 255 255 / .82); opacity: 0; transition: opacity .25s; text-shadow: 0 1px 12px rgb(0 0 0 / .45);
     }
     .corner { position: absolute; top: 20px; opacity: 0; transition: opacity .3s; }
     .corner.left { left: 20px; } .corner.right { right: 20px; }
@@ -112,6 +117,7 @@
     }
     .apps button:first-child { border-radius: 22px 8px 8px 22px; }
     .apps button:last-child { border-radius: 8px 22px 22px 8px; }
+    .apps button:only-child { border-radius: 24px; }
     .apps button:hover { filter: brightness(1.05); }
     .apps button:active { border-radius: 22px; }
     .apps svg { width: 18px; height: 18px; }
@@ -120,7 +126,7 @@
     }
     [hidden] { display: none !important; }
 
-    .root.live .scrim, .root.live .corner, .root.live .bars, .root.live .label { opacity: 1; }
+    .root.live .scrim, .root.live .corner, .root.live .bars, .root.live .label, .root.live .left { opacity: 1; }
     .root.live .orb { opacity: 1; scale: 1; }
     .root.live .corner { pointer-events: auto; }
     .root.done .card { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition-delay: .08s, .08s, 0s; }
@@ -187,6 +193,7 @@
       this.bars = Array.from({ length: 7 }, () => el('i'));
       this.label = el('div', { className: 'label' });
       this.label.setAttribute('role', 'status');
+      this.left = el('div', { className: 'left' });
       this.card = el('section', { className: 'card' });
       this.card.setAttribute('role', 'status');
       this.root = el('div', { className: 'root' },
@@ -194,6 +201,7 @@
         el('div', { className: 'orb' }, this.canvas),
         el('div', { className: 'bars', aria: { hidden: 'true' } }, ...this.bars),
         this.label,
+        this.left,
         el('div', { className: 'corner left' }, iconButton('close', 'Close', () => this.close())),
         el('div', { className: 'corner right' }, iconButton('history', 'History', () => { tell({ type: 'app' }); this.close(); })),
         this.card);
@@ -228,14 +236,17 @@
       this.colours = COLOURS.map((c) => [...c]);
       this.target = COLOURS;
       this.label.textContent = 'Listening…';
+      this.left.textContent = '';
       this.root.style.removeProperty('--seed');
       this.root.className = 'root live';
       this.stillUntil = Infinity;
       this.animate();
     }
 
-    connect(sid) {
+    connect(sid, { buttons, left }) {
       if (this.state !== 'live') return false;
+      this.buttons = Object.keys(SERVICES).filter((name) => buttons.includes(name));
+      if (left !== null) this.left.textContent = left === 1 ? '1 lookup left today' : `${left} lookups left today`;
       const port = chrome.runtime.connect({ name: sid });
       this.port = port;
       port.onMessage.addListener((msg) => { if (this.port === port) this.receive(msg); });
@@ -263,6 +274,7 @@
         this.target = art.palette;
         this.root.style.setProperty('--seed', `rgb(${art.palette[0].join(' ')})`);
       }
+      const [main, ...others] = this.buttons; // the first one shown is the big button
       const go = (link) => () => tell({ type: 'open', url: track.links[link] });
       this.show(
         el('div', { className: 'top' },
@@ -272,11 +284,9 @@
             el('div', { className: 'by', textContent: track.artist }),
             el('div', { className: 'from', textContent: [track.album, track.year].filter(Boolean).join(' · ') })),
           this.side(true)),
-        el('button', { className: 'main', type: 'button', on: go('google') }, icon('search'), 'Search Google'),
-        el('div', { className: 'apps' },
-          el('button', { type: 'button', on: go('spotify') }, icon('spotify'), 'Spotify'),
-          el('button', { type: 'button', on: go('youtube') }, icon('youtube'), 'YouTube Music'),
-          el('button', { type: 'button', on: go('apple') }, icon('apple'), 'Apple Music')));
+        main ? el('button', { className: 'main', type: 'button', on: go(main) }, icon(main === 'google' ? 'search' : main), main === 'google' ? SERVICES.google : `Open in ${SERVICES[main]}`) : '',
+        others.length ? el('div', { className: 'apps' },
+          ...others.map((name) => el('button', { type: 'button', on: go(name) }, icon(name), SERVICES[name]))) : '');
     }
 
     fail(code, detail) {
