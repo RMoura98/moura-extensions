@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Overtone – name that song",
+  "short_name": "Overtone",
+  "version": "1.0.0",
+  "description": "Identifies the music playing in the current tab, right on the page, then finds it on Google.",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "What's this song?",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "background": { "service_worker": "src/background.js" },
+  "options_ui": { "page": "src/app.html", "open_in_tab": true },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+S" } }
+  },
+  "permissions": ["activeTab", "tabCapture", "offscreen", "scripting", "storage"],
+  "host_permissions": [
+    "https://api.audd.io/*",
+    "https://*.mzstatic.com/*",
+    "https://i.scdn.co/*"
+  ]
+}

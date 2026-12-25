@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="color-scheme" content="light dark">
+  <title>Overtone</title>
+  <link rel="icon" href="../icons/32.png">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="../icons/128.png" alt="" width="40" height="40">
+    <h1>Overtone</h1>
+    <nav>
+      <a href="#history">History</a>
+      <a href="#settings">Settings</a>
+    </nav>
+  </header>
+  <main>
+    <p id="notice" class="notice" hidden>Chrome doesn’t allow extensions on that page. Open the tab that’s playing music and try again there.</p>
+
+    <section id="history">
+      <div class="tools">
+        <input id="filter" type="search" placeholder="Search your songs" aria-label="Search your songs">
+        <button id="clear" class="text" type="button">Clear history</button>
+      </div>
+      <ul id="songs"></ul>
+      <p id="empty" class="empty" hidden></p>
+    </section>
+
+    <section id="settings" hidden>
+      <div class="group">
+        <label class="field">
+          <span class="title">AudD API token</span>
+          <span class="hint">Without one, Overtone uses AudD’s public test token, which allows 10 lookups a day. One song uses one or two. Your token stays on this device and is only sent to AudD.</span>
+          <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your token">
+        </label>
+        <a class="link" href="https://dashboard.audd.io/" target="_blank" rel="noreferrer">Get a token from AudD</a>
+      </div>
+      <div class="group">
+        <label class="row">
+          <span><span class="title">Open Google automatically</span><span class="hint">Opens the search as soon as a song is found.</span></span>
+          <input id="autoOpen" type="checkbox" role="switch">
+        </label>
+        <label class="row">
+          <span><span class="title">Save history</span><span class="hint">Keeps each song and the page you heard it on, only on this device. Incognito tabs are never saved.</span></span>
+          <input id="saveHistory" type="checkbox" role="switch">
+        </label>
+        <div class="row">
+          <span><span class="title">Keyboard shortcut</span><span class="hint" id="shortcut"></span></span>
+          <button id="shortcuts" class="tonal" type="button">Change</button>
+        </div>
+      </div>
+      <p id="saved" class="hint" role="status"></p>
+    </section>
+  </main>
+  <template id="song">
+    <li>
+      <img alt="" width="56" height="56" loading="lazy">
+      <div class="what">
+        <div class="title"></div>
+        <div class="artist"></div>
+        <a class="link heard" target="_blank" rel="noreferrer"></a>
+      </div>
+      <time></time>
+      <a class="tonal google" target="_blank" rel="noreferrer">Search Google</a>
+      <button class="remove" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </li>
+  </template>
+</body>
+</html>
